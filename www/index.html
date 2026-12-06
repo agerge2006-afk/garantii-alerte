@@ -44,7 +44,7 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <a id="nav-download-btn" href="#descarca" onclick="handleApkClick(event)" class="rounded-xl bg-slate-800 px-2.5 py-2 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:px-3.5 sm:text-sm">
+        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-xl bg-slate-800 px-2.5 py-2 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:px-3.5 sm:text-sm">
           APK
         </a>
         <a href="#preturi" class="rounded-xl bg-amberacc px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap shrink-0 sm:px-3.5 sm:text-sm">
@@ -58,9 +58,9 @@
   <section class="relative overflow-hidden pt-16 pb-14 sm:pt-24 sm:pb-20">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-7 space-y-5 sm:space-y-6">
-        <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-emeraldacc/30 bg-emeraldacc/10 px-3 py-1 text-xs font-medium text-emeraldacc">
-          <span>●</span>
-          <span>Aplicație Android • Fără cont obligatoriu • Date locale</span>
+        <div class="inline-flex items-center gap-2 rounded-full border border-emeraldacc/30 bg-emeraldacc/10 px-3 py-1 text-xs font-medium text-emeraldacc whitespace-nowrap max-w-full overflow-x-auto">
+          <span class="shrink-0">●</span>
+          <span>Android • Date locale • Fără cont</span>
         </div>
 
         <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.15]">
@@ -72,7 +72,7 @@
         </p>
 
         <div id="descarca" class="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-          <a id="hero-download-btn" href="#descarca" onclick="handleApkClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base">
+          <a id="hero-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk" onclick="handleApkClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base">
             <span>⬇️ Descarcă APK (Android)</span>
           </a>
           <a id="hero-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amberacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amberacc/20 hover:bg-amber-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base">
@@ -211,7 +211,7 @@
           </div>
 
           <div class="mt-8">
-            <a href="#descarca" onclick="handleApkClick(event)" class="block w-full rounded-2xl border border-slate-700 bg-slate-800/80 py-3 px-4 text-center text-sm font-bold text-white hover:bg-slate-700 transition">
+            <a href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk" onclick="handleApkClick(event)" class="block w-full rounded-2xl border border-slate-700 bg-slate-800/80 py-3 px-4 text-center text-sm font-bold text-white hover:bg-slate-700 transition">
               Descarcă versiunea gratuită
             </a>
           </div>
@@ -306,8 +306,7 @@
   </footer>
 
   <script>
-    // Înlocuiește cu linkul direct către fișierul .apk (ex: din GitHub Releases)
-    const APK_DOWNLOAD_URL = "PUNE_AICI_LINKUL_DIRECT_CATRE_APK";
+    const APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk";
     const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00";
 
     const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -387,9 +386,9 @@
     }
 
     function handleApkClick(event) {
-      if (!APK_DOWNLOAD_URL || APK_DOWNLOAD_URL === "PUNE_AICI_LINKUL_DIRECT_CATRE_APK" || APK_DOWNLOAD_URL === "APK_DOWNLOAD_URL_PLACEHOLDER") {
+      if (!APK_DOWNLOAD_URL) {
         event.preventDefault();
-        alert("Linkul APK nu este încă setat. Înlocuiește APK_DOWNLOAD_URL în index.html cu linkul direct al fișierului tău APK.");
+        alert("Linkul APK nu este setat.");
         return;
       }
       event.preventDefault();
@@ -406,12 +405,12 @@
     }
 
     const heroDownloadBtn = document.getElementById("hero-download-btn");
-    if (heroDownloadBtn && APK_DOWNLOAD_URL && !APK_DOWNLOAD_URL.startsWith("PUNE_AICI")) {
+    if (heroDownloadBtn && APK_DOWNLOAD_URL) {
       heroDownloadBtn.href = APK_DOWNLOAD_URL;
     }
 
     const navDownloadBtn = document.getElementById("nav-download-btn");
-    if (navDownloadBtn && APK_DOWNLOAD_URL && !APK_DOWNLOAD_URL.startsWith("PUNE_AICI")) {
+    if (navDownloadBtn && APK_DOWNLOAD_URL) {
       navDownloadBtn.href = APK_DOWNLOAD_URL;
     }
 
