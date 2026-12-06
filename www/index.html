@@ -1,753 +1,90 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="ro" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Garanții & Alerte</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garanții & Alerte — Nu mai pierde nicio garanție sau termen limită</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slatebg: '#0b1120',
+            cardbg: '#111827',
+            borderdark: '#1e293b',
+            amberacc: '#f59e0b',
+            emeraldacc: '#10b981'
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    body {
-      -webkit-tap-highlight-color: transparent;
-      background-color: #020617;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    html { scroll-behavior: smooth; }
   </style>
 </head>
-<body class="min-h-screen pb-24 selection:bg-emerald-500/30">
+<body class="bg-slatebg text-slate-100 antialiased selection:bg-amberacc selection:text-slate-950">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-bold leading-tight text-white truncate">Garanții & Alerte</h1>
-          <p id="planStatusText" class="text-[11px] text-slate-400 truncate">Plan Gratuit: 0 / 5 articole</p>
-        </div>
-      </div>
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-borderdark bg-slatebg/90 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <a href="#" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amberacc/15 text-amberacc border border-amberacc/30">
+          🛡️
+        </span>
+        <span>Garanții <span class="text-amberacc">&amp;</span> Alerte</span>
+      </a>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openExportModal()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-medium text-slate-200 active:scale-95 transition flex items-center gap-1.5">
-          <span>📦</span>
-          <span>Export</span>
-        </button>
-        <button id="proBadgeBtn" onclick="openProModal()" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-300 active:scale-95 transition">
-          PRO
-        </button>
+      <nav class="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
+        <a href="#functii" class="hover:text-white transition">Funcții</a>
+        <a href="#preturi" class="hover:text-white transition">Gratuit vs. PRO</a>
+        <a href="#activare" class="hover:text-white transition">Activare &amp; Test</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a id="nav-download-btn" href="#descarca" class="rounded-xl bg-slate-800 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white border border-slate-700 hover:bg-slate-700 transition">
+          Descarcă APK
+        </a>
+        <a href="#preturi" class="rounded-xl bg-amberacc px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-amber-400 transition">
+          Ia PRO
+        </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
-
-    <!-- Stats -->
-    <div class="grid grid-cols-3 gap-2.5">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 text-center">
-        <div id="statActive" class="text-xl font-extrabold text-emerald-400">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Active</div>
-      </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 text-center">
-        <div id="statSoon" class="text-xl font-extrabold text-amber-400">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Expiră ≤30z</div>
-      </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 text-center">
-        <div id="statExpired" class="text-xl font-extrabold text-rose-400">0</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">Expirate</div>
-      </div>
-    </div>
-
-    <!-- Search -->
-    <div class="relative">
-      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="8"></circle>
-        <path stroke-linecap="round" d="M21 21l-4.35-4.35"></path>
-      </svg>
-      <input
-        id="searchInput"
-        type="text"
-        oninput="renderItems()"
-        placeholder="Caută produs, magazin, serie, notă..."
-        class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60"
-      />
-    </div>
-
-    <!-- Category Filters -->
-    <div id="filterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-      <button data-cat="Toate" onclick="setCategoryFilter('Toate')" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-slate-950 shrink-0">
-        Toate
-      </button>
-      <button data-cat="Garanție" onclick="setCategoryFilter('Garanție')" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 shrink-0">
-        🛡️ Garanție
-      </button>
-      <button data-cat="Auto" onclick="setCategoryFilter('Auto')" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 shrink-0">
-        🚗 Auto
-      </button>
-      <button data-cat="Asigurare" onclick="setCategoryFilter('Asigurare')" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 shrink-0">
-        📄 Asigurare
-      </button>
-      <button data-cat="Abonament" onclick="setCategoryFilter('Abonament')" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 shrink-0">
-        🔄 Abonament
-      </button>
-      <button data-cat="Altele" onclick="setCategoryFilter('Altele')" class="cat-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 shrink-0">
-        📌 Altele
-      </button>
-    </div>
-
-    <!-- List Container -->
-    <div id="itemsContainer" class="space-y-3"></div>
-
-  </main>
-
-  <!-- Floating Add Button -->
-  <div class="fixed bottom-5 right-5 z-30">
-    <button onclick="openAddModal()" class="px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-950/60 active:scale-95 transition flex items-center gap-2">
-      <span class="text-lg leading-none">+</span>
-      <span>Adaugă</span>
-    </button>
-  </div>
-
-  <!-- Add / Edit Modal -->
-  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h2 id="modalTitle" class="text-base font-bold text-white">Adaugă articol nou</h2>
-        <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">✕</button>
-      </div>
-
-      <form id="itemForm" onsubmit="saveItem(event)" class="space-y-3.5">
-        <input type="hidden" id="editItemId" />
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Nume produs / poliță / document *</label>
-          <input id="fieldTitle" type="text" required placeholder="Ex: Mașină de spălat Bosch / RCA Auto" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden py-14 sm:py-20">
+    <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emeraldacc/30 bg-emeraldacc/10 px-3.5 py-1 text-xs font-medium text-emeraldacc">
+          <span>●</span>
+          <span>Aplicație Android • Fără cont obligatoriu • Date locale</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl leading-tight">
+          Nu mai pierde nicio garanție sau termen limită.
+        </h1>
+
+        <p class="max-w-2xl text-base sm:text-lg text-slate-300 leading-relaxed">
+          Ține evidența tuturor garanțiilor, bonurilor, facturilor și abonamentelor într-un singur loc pe telefonul tău Android. Primești alerte înainte să expire, rapid și fără bătăi de cap.
+        </p>
+
+        <div id="descarca" class="flex flex-wrap items-center gap-4 pt-1">
+          <a id="hero-download-btn" href="#descarca" onclick="handleApkClick(event)" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-6 py-3.5 text-sm sm:text-base font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition">
+            <span>⬇️ Descarcă APK (Android)</span>
+          </a>
+          <a id="hero-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="inline-flex items-center justify-center gap-2 rounded-2xl bg-amberacc px-6 py-3.5 text-sm sm:text-base font-bold text-slate-950 shadow-lg shadow-amberacc/20 hover:bg-amber-400 transition">
+            <span>⚡ Deblochează PRO — 19,99 RON</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 border-t border-borderdark pt-6 text-sm">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Categorie</label>
-            <select id="fieldCategory" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
-              <option value="Garanție">🛡️ Garanție</option>
-              <option value="Auto">🚗 Auto</option>
-              <option value="Asigurare">📄 Asigurare</option>
-              <option value="Abonament">🔄 Abonament</option>
-              <option value="Altele">📌 Altele</option>
-            </select>
+            <div class="font-bold text-white">100% Local</div>
+            <div class="text-slate-400 text-xs sm:text-sm">Control deplin pe telefon</div>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Data expirării *</label>
-            <input id="fieldExpiry" type="date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Magazin / Emitent</label>
-            <input id="fieldStore" type="text" placeholder="Ex: eMAG / Allianz" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Preț / Valoare (RON)</label>
-            <input id="fieldPrice" type="number" step="0.01" placeholder="Ex: 1499" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Serie / Nr. bon / Notițe</label>
-          <textarea id="fieldNotes" rows="2" placeholder="Nr. factură, serie produs, detalii service..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Poză bon / garanție (opțional)</label>
-          <input id="fieldPhoto" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200" />
-          <div id="photoPreviewWrap" class="hidden mt-2 relative">
-            <img id="photoPreview" class="w-full h-36 object-cover rounded-xl border border-slate-800" />
-            <button type="button" onclick="removePhoto()" class="mt-1 text-xs text-rose-400 underline">Șterge poza</button>
-          </div>
-        </div>
-
-        <div class="pt-2 flex gap-2.5">
-          <button type="button" onclick="closeAddModal()" class="flex-1 py-3 rounded-xl bg-slate-800 text-slate-300 text-sm font-semibold">Anulează</button>
-          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 text-slate-950 text-sm font-bold">Salvează articolul</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- PRO Modal -->
-  <div id="proModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-xs font-bold">PRO</span>
-          <h2 class="text-base font-bold text-white">Garanții & Alerte PRO</h2>
-        </div>
-        <button onclick="closeProModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">✕</button>
-      </div>
-
-      <div id="proActiveView" class="hidden space-y-3">
-        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
-          <p class="text-sm font-bold text-emerald-300">✅ Licența PRO este activă</p>
-          <p class="text-xs text-slate-300 mt-1">Ai articole nelimitate, atașare poze bonuri și toate opțiunile de export (CSV, Raport PDF, Backup JSON).</p>
-          <p id="activeLicenseDisplay" class="text-[11px] font-mono text-slate-400 mt-2"></p>
-        </div>
-      </div>
-
-      <div id="proLockedView" class="space-y-3.5">
-        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs text-slate-300">
-          <p class="font-semibold text-white">Ce deblochează versiunea PRO (19,99 RON – plată unică):</p>
-          <ul class="space-y-1 text-slate-400">
-            <li>• Articole nelimitate (planul gratuit permite până la 5 articole)</li>
-            <li>• Atașare fotografii pentru bonuri, facturi și certificate</li>
-            <li>• Export complet în Excel (.CSV), Raport PDF/Print și Backup .JSON</li>
-          </ul>
-        </div>
-
-        <div class="space-y-2">
-          <label class="block text-xs text-slate-400">Ai primit un cod de activare PRO? Introdu-l mai jos:</label>
-          <input
-            id="proCodeInput"
-            type="text"
-            placeholder="PRO-XXXX-XXXX"
-            class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-white focus:outline-none focus:border-amber-500"
-          />
-          <p id="proErrorMsg" class="hidden text-xs text-rose-400"></p>
-          <button onclick="activateProCode()" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
-            Activează licența PRO
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Export Modal -->
-  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-bold text-white">Export & Backup date</h2>
-        <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">✕</button>
-      </div>
-
-      <div class="space-y-2.5">
-        <button onclick="exportCSV()" class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex items-center justify-between">
-          <div>
-            <div class="text-sm font-semibold text-white">📊 Export Tabel Excel (.CSV)</div>
-            <div class="text-xs text-slate-400">Descarcă lista garanțiilor pentru Excel sau Google Sheets</div>
-          </div>
-          <span class="text-xs font-bold text-amber-300">PRO</span>
-        </button>
-
-        <button onclick="exportPrintableReport()" class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex items-center justify-between">
-          <div>
-            <div class="text-sm font-semibold text-white">🖨️ Raport Printabil / PDF</div>
-            <div class="text-xs text-slate-400">Generează o fișă curată pentru arhivare sau tipărire</div>
-          </div>
-          <span class="text-xs font-bold text-amber-300">PRO</span>
-        </button>
-
-        <button onclick="exportJSON()" class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex items-center justify-between">
-          <div>
-            <div class="text-sm font-semibold text-white">💾 Backup complet (.JSON)</div>
-            <div class="text-xs text-slate-400">Salvează o copie de siguranță a tuturor datelor</div>
-          </div>
-          <span class="text-xs font-bold text-emerald-400">Gratuit</span>
-        </button>
-
-        <label class="w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-left flex items-center justify-between cursor-pointer">
-          <div>
-            <div class="text-sm font-semibold text-white">📥 Restaurează din Backup (.JSON)</div>
-            <div class="text-xs text-slate-400">Încarcă un fișier salvat anterior</div>
-          </div>
-          <input type="file" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
-          <span class="text-xs text-slate-400">Alege</span>
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- Photo Viewer Modal -->
-  <div id="photoViewerModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4" onclick="closePhotoViewer()">
-    <img id="photoViewerImg" class="max-w-full max-h-[85vh] rounded-2xl border border-slate-700" />
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'garantii_alerte_items_v1';
-    const PRO_STORAGE_KEY = 'garantii_alerte_pro_v1';
-    const FREE_LIMIT = 5;
-
-    const STATIC_PRO_CODES = [
-      'PRO-2026-VIP1',
-      'PRO-2026-RO99',
-      'PRO-DEMO-2026',
-      'PRO-FREE-TEST'
-    ];
-
-    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let proState = JSON.parse(localStorage.getItem(PRO_STORAGE_KEY) || '{"active":false,"code":""}');
-    let currentCategory = 'Toate';
-    let currentPhotoData = '';
-
-    function isProActive() {
-      return Boolean(proState && proState.active);
-    }
-
-    function validateProCode(rawCode) {
-      const code = (rawCode || '').trim().toUpperCase();
-      if (!code) return false;
-      if (STATIC_PRO_CODES.includes(code)) return true;
-      const match = /^PRO-([A-Z0-9]{4})-([A-Z0-9]{4})$/.exec(code);
-      if (!match) return false;
-      const payload = match[1] + match[2];
-      let sum = 0;
-      for (let i = 0; i < payload.length; i++) {
-        sum += payload.charCodeAt(i);
-      }
-      return sum % 7 === 0;
-    }
-
-    function updateHeaderState() {
-      const statusEl = document.getElementById('planStatusText');
-      const badgeBtn = document.getElementById('proBadgeBtn');
-      if (isProActive()) {
-        statusEl.textContent = `Plan PRO Activ • ${items.length} articole`;
-        badgeBtn.textContent = 'PRO ✓';
-        badgeBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-xs font-bold text-emerald-300 active:scale-95 transition';
-      } else {
-        statusEl.textContent = `Plan Gratuit: ${items.length} / ${FREE_LIMIT} articole`;
-        badgeBtn.textContent = 'PRO';
-        badgeBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-300 active:scale-95 transition';
-      }
-    }
-
-    function getDaysRemaining(expiryStr) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const exp = new Date(expiryStr + 'T00:00:00');
-      return Math.round((exp - today) / (1000 * 60 * 60 * 24));
-    }
-
-    function formatDateRo(dateStr) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-');
-      return `${d}.${m}.${y}`;
-    }
-
-    function setCategoryFilter(cat) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-chip').forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.className = 'cat-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 text-slate-950 shrink-0';
-        } else {
-          btn.className = 'cat-chip px-3.5 py-1.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300 shrink-0';
-        }
-      });
-      renderItems();
-    }
-
-    function renderItems() {
-      updateHeaderState();
-
-      let activeCount = 0;
-      let soonCount = 0;
-      let expiredCount = 0;
-
-      items.forEach(item => {
-        const days = getDaysRemaining(item.expiry);
-        if (days < 0) expiredCount++;
-        else if (days <= 30) { activeCount++; soonCount++; }
-        else activeCount++;
-      });
-
-      document.getElementById('statActive').textContent = activeCount;
-      document.getElementById('statSoon').textContent = soonCount;
-      document.getElementById('statExpired').textContent = expiredCount;
-
-      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const filtered = items
-        .filter(item => currentCategory === 'Toate' || item.category === currentCategory)
-        .filter(item => {
-          if (!query) return true;
-          return (
-            (item.title || '').toLowerCase().includes(query) ||
-            (item.store || '').toLowerCase().includes(query) ||
-            (item.notes || '').toLowerCase().includes(query)
-          );
-        })
-        .sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
-
-      const container = document.getElementById('itemsContainer');
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="bg-slate-900/70 border border-slate-800/90 rounded-3xl p-8 text-center space-y-2">
-            <div class="text-4xl">🗂️</div>
-            <h3 class="text-sm font-bold text-white">${items.length === 0 ? 'Nu ai adăugat încă nicio garanție' : 'Niciun rezultat găsit'}</h3>
-            <p class="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
-              ${items.length === 0 ? 'Apasă pe butonul „+ Adaugă” de jos pentru a salva primul bon, garanție sau poliță.' : 'Încearcă alt termen de căutare sau schimbă categoria selectată.'}
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered.map(item => {
-        const days = getDaysRemaining(item.expiry);
-        let badgeHtml = '';
-        if (days < 0) {
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">Expirat acum ${Math.abs(days)}z</span>`;
-        } else if (days === 0) {
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Expiră azi</span>`;
-        } else if (days <= 30) {
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Expiră în ${days}z</span>`;
-        } else {
-          badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${days} zile rămase</span>`;
-        }
-
-        return `
-          <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">${escapeHtml(item.category)}</span>
-                  ${item.store ? `<span class="text-xs text-slate-400 truncate">${escapeHtml(item.store)}</span>` : ''}
-                </div>
-                <h3 class="text-base font-bold text-white mt-1.5 break-words">${escapeHtml(item.title)}</h3>
-              </div>
-              <div class="shrink-0">${badgeHtml}</div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-              <span>📅 Expiră: <strong class="text-slate-200">${formatDateRo(item.expiry)}</strong></span>
-              ${item.price ? `<span>💰 <strong class="text-slate-200">${escapeHtml(String(item.price))} RON</strong></span>` : ''}
-            </div>
-
-            ${item.notes ? `<p class="text-xs text-slate-400 bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">${escapeHtml(item.notes)}</p>` : ''}
-
-            <div class="pt-1 flex flex-wrap items-center gap-2">
-              <button onclick="downloadCalendarAlert('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-emerald-300 transition">
-                🔔 Alertă Calendar
-              </button>
-              ${item.photo ? `
-                <button onclick="viewPhoto('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-sky-300 transition">
-                  🖼️ Vezi bon
-                </button>
-              ` : ''}
-              <button onclick="editItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition ml-auto">
-                Editează
-              </button>
-              <button onclick="deleteItem('${item.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-400 transition">
-                Șterge
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function openAddModal() {
-      if (!isProActive() && items.length >= FREE_LIMIT) {
-        openProModal('Ai atins limita de 5 articole din planul gratuit. Activează PRO pentru articole nelimitate.');
-        return;
-      }
-      document.getElementById('modalTitle').textContent = 'Adaugă articol nou';
-      document.getElementById('itemForm').reset();
-      document.getElementById('editItemId').value = '';
-      currentPhotoData = '';
-      document.getElementById('photoPreviewWrap').classList.add('hidden');
-      document.getElementById('itemModal').classList.remove('hidden');
-    }
-
-    function closeAddModal() {
-      document.getElementById('itemModal').classList.add('hidden');
-    }
-
-    function handlePhotoUpload(event) {
-      if (!isProActive()) {
-        event.target.value = '';
-        closeAddModal();
-        openProModal('Atașarea fotografiilor pentru bonuri și garanții este disponibilă în versiunea PRO.');
-        return;
-      }
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxW = 1000;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          currentPhotoData = canvas.toDataURL('image/jpeg', 0.75);
-          document.getElementById('photoPreview').src = currentPhotoData;
-          document.getElementById('photoPreviewWrap').classList.remove('hidden');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function removePhoto() {
-      currentPhotoData = '';
-      document.getElementById('fieldPhoto').value = '';
-      document.getElementById('photoPreviewWrap').classList.add('hidden');
-    }
-
-    function saveItem(event) {
-      event.preventDefault();
-      const id = document.getElementById('editItemId').value;
-      const payload = {
-        id: id || Date.now().toString(),
-        title: document.getElementById('fieldTitle').value.trim(),
-        category: document.getElementById('fieldCategory').value,
-        expiry: document.getElementById('fieldExpiry').value,
-        store: document.getElementById('fieldStore').value.trim(),
-        price: document.getElementById('fieldPrice').value.trim(),
-        notes: document.getElementById('fieldNotes').value.trim(),
-        photo: currentPhotoData
-      };
-
-      if (id) {
-        const idx = items.findIndex(x => x.id === id);
-        if (idx !== -1) items[idx] = payload;
-      } else {
-        items.push(payload);
-      }
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      closeAddModal();
-      renderItems();
-    }
-
-    function editItem(id) {
-      const item = items.find(x => x.id === id);
-      if (!item) return;
-      document.getElementById('modalTitle').textContent = 'Editează articol';
-      document.getElementById('editItemId').value = item.id;
-      document.getElementById('fieldTitle').value = item.title || '';
-      document.getElementById('fieldCategory').value = item.category || 'Garanție';
-      document.getElementById('fieldExpiry').value = item.expiry || '';
-      document.getElementById('fieldStore').value = item.store || '';
-      document.getElementById('fieldPrice').value = item.price || '';
-      document.getElementById('fieldNotes').value = item.notes || '';
-      currentPhotoData = item.photo || '';
-      if (currentPhotoData) {
-        document.getElementById('photoPreview').src = currentPhotoData;
-        document.getElementById('photoPreviewWrap').classList.remove('hidden');
-      } else {
-        document.getElementById('photoPreviewWrap').classList.add('hidden');
-      }
-      document.getElementById('itemModal').classList.remove('hidden');
-    }
-
-    function deleteItem(id) {
-      if (!confirm('Sigur dorești să ștergi acest articol?')) return;
-      items = items.filter(x => x.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      renderItems();
-    }
-
-    function viewPhoto(id) {
-      const item = items.find(x => x.id === id);
-      if (!item || !item.photo) return;
-      document.getElementById('photoViewerImg').src = item.photo;
-      document.getElementById('photoViewerModal').classList.remove('hidden');
-    }
-
-    function closePhotoViewer() {
-      document.getElementById('photoViewerModal').classList.add('hidden');
-    }
-
-    function downloadCalendarAlert(id) {
-      const item = items.find(x => x.id === id);
-      if (!item) return;
-      const dateCompact = item.expiry.replace(/-/g, '');
-      const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Garantii si Alerte//RO',
-        'BEGIN:VEVENT',
-        `UID:${item.id}@garantiialerte.ro`,
-        `DTSTAMP:${dateCompact}T090000Z`,
-        `DTSTART;VALUE=DATE:${dateCompact}`,
-        `SUMMARY:Expiră: ${item.title}`,
-        `DESCRIPTION:Categorie: ${item.category}${item.store ? ' | Magazin: ' + item.store : ''}${item.notes ? ' | Note: ' + item.notes : ''}`,
-        'BEGIN:VALARM',
-        'TRIGGER:-P7D',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:Expiră în 7 zile: ${item.title}`,
-        'END:VALARM',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
-
-      triggerDownload(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), `alerta-${item.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.ics`);
-    }
-
-    function openProModal(customError) {
-      const errEl = document.getElementById('proErrorMsg');
-      if (customError) {
-        errEl.textContent = customError;
-        errEl.classList.remove('hidden');
-      } else {
-        errEl.classList.add('hidden');
-      }
-
-      if (isProActive()) {
-        document.getElementById('proActiveView').classList.remove('hidden');
-        document.getElementById('proLockedView').classList.add('hidden');
-        document.getElementById('activeLicenseDisplay').textContent = `Cod activat: ${proState.code}`;
-      } else {
-        document.getElementById('proActiveView').classList.add('hidden');
-        document.getElementById('proLockedView').classList.remove('hidden');
-      }
-
-      document.getElementById('proModal').classList.remove('hidden');
-    }
-
-    function closeProModal() {
-      document.getElementById('proModal').classList.add('hidden');
-    }
-
-    function activateProCode() {
-      const code = document.getElementById('proCodeInput').value.trim().toUpperCase();
-      const errEl = document.getElementById('proErrorMsg');
-      if (!validateProCode(code)) {
-        errEl.textContent = 'Cod invalid. Verifică formatul PRO-XXXX-XXXX și încearcă din nou.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      proState = { active: true, code };
-      localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify(proState));
-      errEl.classList.add('hidden');
-      updateHeaderState();
-      openProModal();
-    }
-
-    function openExportModal() {
-      document.getElementById('exportModal').classList.remove('hidden');
-    }
-
-    function closeExportModal() {
-      document.getElementById('exportModal').classList.add('hidden');
-    }
-
-    function exportCSV() {
-      if (!isProActive()) {
-        closeExportModal();
-        openProModal('Exportul în format Excel (.CSV) necesită licența PRO.');
-        return;
-      }
-      const headers = ['Titlu', 'Categorie', 'Data Expirare', 'Magazin', 'Pret RON', 'Note'];
-      const rows = items.map(i => [
-        `"${(i.title || '').replace(/"/g, '""')}"`,
-        `"${(i.category || '').replace(/"/g, '""')}"`,
-        `"${formatDateRo(i.expiry)}"`,
-        `"${(i.store || '').replace(/"/g, '""')}"`,
-        `"${(i.price || '').replace(/"/g, '""')}"`,
-        `"${(i.notes || '').replace(/"/g, '""')}"`
-      ].join(','));
-      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      triggerDownload(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'garantii-alerte.csv');
-      closeExportModal();
-    }
-
-    function exportPrintableReport() {
-      if (!isProActive()) {
-        closeExportModal();
-        openProModal('Raportul printabil / PDF necesită licența PRO.');
-        return;
-      }
-      const win = window.open('', '_blank');
-      if (!win) return;
-      const rowsHtml = items.map(i => `
-        <tr>
-          <td style="border:1px solid #cbd5e1;padding:8px;">${escapeHtml(i.title)}</td>
-          <td style="border:1px solid #cbd5e1;padding:8px;">${escapeHtml(i.category)}</td>
-          <td style="border:1px solid #cbd5e1;padding:8px;">${formatDateRo(i.expiry)}</td>
-          <td style="border:1px solid #cbd5e1;padding:8px;">${escapeHtml(i.store || '-')}</td>
-          <td style="border:1px solid #cbd5e1;padding:8px;">${escapeHtml(i.price || '-')}</td>
-        </tr>
-      `).join('');
-      win.document.write(`
-        <html><head><title>Raport Garanții & Alerte</title></head>
-        <body style="font-family:sans-serif;padding:24px;">
-          <h2>Raport Garanții & Alerte (${items.length} articole)</h2>
-          <table style="width:100%;border-collapse:collapse;font-size:13px;">
-            <thead>
-              <tr style="background:#f1f5f9;">
-                <th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">Produs / Document</th>
-                <th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">Categorie</th>
-                <th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">Expiră la</th>
-                <th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">Magazin</th>
-                <th style="border:1px solid #cbd5e1;padding:8px;text-align:left;">Valoare (RON)</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-          <script>window.print();<\/script>
-        </body></html>
-      `);
-      win.document.close();
-      closeExportModal();
-    }
-
-    function exportJSON() {
-      const data = JSON.stringify({ items, exportedAt: new Date().toISOString() }, null, 2);
-      triggerDownload(new Blob([data], { type: 'application/json' }), 'backup-garantii-alerte.json');
-      closeExportModal();
-    }
-
-    function importJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed.items)) {
-            items = parsed.items;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-            renderItems();
-            closeExportModal();
-            alert('Datele au fost restaurate cu succes!');
-          }
-        } catch (err) {
-          alert('Fișierul JSON nu este valid.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function triggerDownload(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    renderItems();
-  </script>
-</body>
-</html>
+            <div class="font-bold text-amberacc">19,99 RON</div>
+            <div class="text-slate-4
