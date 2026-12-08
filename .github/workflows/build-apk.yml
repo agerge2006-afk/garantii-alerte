@@ -24,6 +24,11 @@ jobs:
       - name: Instaleaza Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Asigura configurarea AndroidX in gradle.properties
+        run: |
+          touch gradle.properties
+          grep -qxF "android.useAndroidX=true" gradle.properties || echo "android.useAndroidX=true" >> gradle.properties
+
       - name: Compileaza APK Debug
         run: |
           gradle assembleDebug --stacktrace
