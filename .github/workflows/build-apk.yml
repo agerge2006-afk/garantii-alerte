@@ -21,10 +21,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Instaleaza Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Compileaza APK Debug
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle assembleDebug
 
       - name: Incarca APK pentru descarcare (Artifact)
         uses: actions/upload-artifact@v4
