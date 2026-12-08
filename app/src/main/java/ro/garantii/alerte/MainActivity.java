@@ -13,6 +13,8 @@ import android.webkit.WebViewClient;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.json.JSONObject;
+
 public class MainActivity extends AppCompatActivity {
 
     private static final String SITE_SETTINGS_URL =
@@ -62,6 +64,40 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+
+                String css =
+                        "html, body { max-width: 100vw !important; overflow-x: hidden !important; }" +
+                        "@media (max-width: 480px) {" +
+                        "  header, nav, .header, .top-bar, .navbar {" +
+                        "    width: 100% !important;" +
+                        "    max-width: 100vw !important;" +
+                        "    box-sizing: border-box !important;" +
+                        "    padding-left: 8px !important;" +
+                        "    padding-right: 8px !important;" +
+                        "    gap: 5px !important;" +
+                        "  }" +
+                        "  header a, header button, nav a, nav button, .header a, .header button {" +
+                        "    padding: 5px 8px !important;" +
+                        "    font-size: 11px !important;" +
+                        "    white-space: nowrap !important;" +
+                        "    flex-shrink: 1 !important;" +
+                        "  }" +
+                        "  header span, header div, .header span, .header div {" +
+                        "    font-size: 13px !important;" +
+                        "    min-width: 0 !important;" +
+                        "  }" +
+                        "}";
+
+                String styleJs =
+                        "(function() {" +
+                        "  if (document.getElementById('fix-topbar-style')) return;" +
+                        "  var style = document.createElement('style');" +
+                        "  style.id = 'fix-topbar-style';" +
+                        "  style.type = 'text/css';" +
+                        "  style.appendChild(document.createTextNode(" + JSONObject.quote(css) + "));" +
+                        "  (document.head || document.documentElement).appendChild(style);" +
+                        "})();";
+
                 String js =
                         "(function() {" +
                         "  if (window.__garantiiSettingsHookInstalled) return;" +
@@ -108,6 +144,8 @@ public class MainActivity extends AppCompatActivity {
                         "    obs.observe(document.body, { childList: true, subtree: true });" +
                         "  }" +
                         "})();";
+
+                view.evaluateJavascript(styleJs, null);
                 view.evaluateJavascript(js, null);
             }
         });
