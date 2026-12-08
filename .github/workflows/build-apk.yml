@@ -29,6 +29,22 @@ jobs:
           touch gradle.properties
           grep -qxF "android.useAndroidX=true" gradle.properties || echo "android.useAndroidX=true" >> gradle.properties
 
+      - name: Corecteaza sintaxa in app/build.gradle si MainActivity.java
+        run: |
+          if [ -f "app/build.gradle" ]; then
+            sed -i '1s/^Plugins\b/plugins/' app/build.gradle
+            grep -q "androidx.activity:activity" app/build.gradle || cat <<'EOF' >> app/build.gradle
+
+          dependencies {
+              implementation 'androidx.activity:activity:1.9.3'
+          }
+          EOF
+          fi
+
+          if [ -f "app/src/main/java/ro/garantii/alerte/MainActivity.java" ]; then
+            sed -i '1s/^Package\b/package/' app/src/main/java/ro/garantii/alerte/MainActivity.java
+          fi
+
       - name: Asigura existenta AndroidManifest.xml
         run: |
           if [ ! -f "app/src/main/AndroidManifest.xml" ]; then
@@ -41,6 +57,7 @@ jobs:
 
               <application
                   android:allowBackup="true"
+                  android:icon="@drawable/ic_launcher_shield"
                   android:label="Garanții &amp; Alerte"
                   android:supportsRtl="true"
                   android:theme="@style/Theme.AppCompat.Light.NoActionBar"
@@ -59,6 +76,30 @@ jobs:
               </application>
           </manifest>
           EOF
+          fi
+
+      - name: Adauga iconita scut si seteaza android:icon in manifest
+        run: |
+          mkdir -p app/src/main/res/drawable
+          cat <<'EOF' > app/src/main/res/drawable/ic_launcher_shield.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#f59e0b"
+                  android:pathData="M12,2L4,5v6.09c0,5.05 3.41,9.76 8,10.91c4.59,-1.15 8,-5.86 8,-10.91V5L12,2z" />
+          </vector>
+          EOF
+
+          if [ -f "app/src/main/AndroidManifest.xml" ]; then
+            if grep -q 'android:icon=' app/src/main/AndroidManifest.xml; then
+              sed -i 's|android:icon="[^"]*"|android:icon="@drawable/ic_launcher_shield"|g' app/src/main/AndroidManifest.xml
+            else
+              sed -i 's|<application\b|<application android:icon="@drawable/ic_launcher_shield"|g' app/src/main/AndroidManifest.xml
+            fi
           fi
 
       - name: Rezolva conflictele de kotlin-stdlib
