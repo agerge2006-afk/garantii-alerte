@@ -8,7 +8,7 @@
         android:icon="@drawable/ic_launcher_shield"
         android:label="Garanții &amp; Alerte"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.NoActionBar"
+        android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="true">
 
         <activity
