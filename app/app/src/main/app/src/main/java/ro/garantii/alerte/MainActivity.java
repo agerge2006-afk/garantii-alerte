@@ -3,23 +3,30 @@ package ro.garantii.alerte;
 import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "GarantiiWebView";
     private static final String APP_URL = "https://garantii-site.agerge2006.workers.dev";
     private static final String ALLOWED_HOST = "garantii-site.agerge2006.workers.dev";
 
@@ -30,13 +37,35 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        webView = new WebView(this);
-        setContentView(webView);
+        try {
+            webView = new WebView(this);
+            setContentView(webView);
 
-        configureWebView();
-        setupBackNavigation();
+            configureWebView();
+            setupBackNavigation();
 
-        webView.loadUrl(APP_URL);
+            webView.loadUrl(APP_URL);
+        } catch (Throwable t) {
+            Log.e(TAG, "Eroare la pornirea MainActivity", t);
+            showCrashScreen(t);
+        }
+    }
+
+    private void showCrashScreen(Throwable t) {
+        StringWriter sw = new StringWriter();
+        t.printStackTrace(new PrintWriter(sw));
+
+        ScrollView scrollView = new ScrollView(this);
+        scrollView.setBackgroundColor(Color.parseColor("#0B1120"));
+
+        TextView textView = new TextView(this);
+        textView.setTextColor(Color.parseColor("#FCA5A5"));
+        textView.setPadding(36, 48, 36, 48);
+        textView.setTextSize(13f);
+        textView.setText("Eroare la pornire:\n\n" + sw.toString());
+
+        scrollView.addView(textView);
+        setContentView(scrollView);
     }
 
     @SuppressLint("SetJavaScriptEnabled")
