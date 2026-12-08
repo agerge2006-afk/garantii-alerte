@@ -105,6 +105,20 @@ public class MainActivity extends AppCompatActivity {
 
                 String js =
                         "(function() {" +
+                        "  function renameSettingsToWeb() {" +
+                        "    var candidates = document.querySelectorAll('a, button, span, div');" +
+                        "    for (var i = 0; i < candidates.length; i++) {" +
+                        "      var el = candidates[i];" +
+                        "      if (el.children && el.children.length > 0) continue;" +
+                        "      var raw = (el.textContent || '').trim();" +
+                        "      var low = raw.toLowerCase();" +
+                        "      if (low === 'setări' || low === 'setari' || low === 'settings') {" +
+                        "        el.setAttribute('data-was-settings', '1');" +
+                        "        el.textContent = 'Web';" +
+                        "      }" +
+                        "    }" +
+                        "  }" +
+                        "  renameSettingsToWeb();" +
                         "  if (window.__garantiiSettingsHookInstalled) return;" +
                         "  window.__garantiiSettingsHookInstalled = true;" +
                         "  function triggerSiteSettings() {" +
@@ -120,7 +134,8 @@ public class MainActivity extends AppCompatActivity {
                         "      var txt = (cur.innerText || cur.textContent || '').trim().toLowerCase();" +
                         "      var href = (cur.getAttribute && cur.getAttribute('href') || '').toLowerCase();" +
                         "      var id = (cur.id || '').toLowerCase();" +
-                        "      if (txt === 'setări' || txt === 'setari' || txt === 'settings' || " +
+                        "      var wasSettings = cur.getAttribute && cur.getAttribute('data-was-settings') === '1';" +
+                        "      if (wasSettings || txt === 'web' || txt === 'setări' || txt === 'setari' || txt === 'settings' || " +
                         "          href.indexOf('#setari') !== -1 || href.indexOf('#settings') !== -1 || " +
                         "          id.indexOf('setari') !== -1) {" +
                         "        return true;" +
@@ -139,6 +154,7 @@ public class MainActivity extends AppCompatActivity {
                         "    }" +
                         "  }, true);" +
                         "  var obs = new MutationObserver(function() {" +
+                        "    renameSettingsToWeb();" +
                         "    var links = document.querySelectorAll('a[href*=\"#setari\"], a[href*=\"#settings\"]');" +
                         "    for (var j = 0; j < links.length; j++) {" +
                         "      links[j].setAttribute('data-orig-href', links[j].getAttribute('href'));" +
