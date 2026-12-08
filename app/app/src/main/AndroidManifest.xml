@@ -5,6 +5,7 @@
 
     <application
         android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_shield"
         android:label="Garanții &amp; Alerte"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar"
