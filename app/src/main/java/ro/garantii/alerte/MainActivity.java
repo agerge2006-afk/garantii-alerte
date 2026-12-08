@@ -64,33 +64,49 @@ public class MainActivity extends AppCompatActivity {
                 super.onPageFinished(view, url);
                 String js =
                         "(function() {" +
-                        "  function bindSettingsButton() {" +
-                        "    var candidates = document.querySelectorAll('a, button, [role=\"button\"]');" +
-                        "    for (var i = 0; i < candidates.length; i++) {" +
-                        "      var el = candidates[i];" +
-                        "      var txt = (el.innerText || el.textContent || '').trim().toLowerCase();" +
-                        "      var href = (el.getAttribute('href') || '').toLowerCase();" +
-                        "      if (txt === 'setări' || txt === 'setari' || href.indexOf('#setari') !== -1 || href.indexOf('#settings') !== -1) {" +
-                        "        if (el.dataset.siteSettingsBound === '1') continue;" +
-                        "        el.dataset.siteSettingsBound = '1';" +
-                        "        el.removeAttribute('href');" +
-                        "        el.addEventListener('click', function(e) {" +
-                        "          e.preventDefault();" +
-                        "          e.stopPropagation();" +
-                        "          if (e.stopImmediatePropagation) e.stopImmediatePropagation();" +
-                        "          if (window.AndroidBridge && window.AndroidBridge.openSiteSettings) {" +
-                        "            window.AndroidBridge.openSiteSettings();" +
-                        "          } else {" +
-                        "            window.open('" + SITE_SETTINGS_URL + "', '_blank');" +
-                        "          }" +
-                        "          return false;" +
-                        "        }, true);" +
-                        "      }" +
+                        "  if (window.__garantiiSettingsHookInstalled) return;" +
+                        "  window.__garantiiSettingsHookInstalled = true;" +
+                        "  function triggerSiteSettings() {" +
+                        "    if (window.AndroidBridge && window.AndroidBridge.openSiteSettings) {" +
+                        "      window.AndroidBridge.openSiteSettings();" +
+                        "    } else {" +
+                        "      window.location.href = '" + SITE_SETTINGS_URL + "';" +
                         "    }" +
                         "  }" +
-                        "  bindSettingsButton();" +
-                        "  setTimeout(bindSettingsButton, 400);" +
-                        "  setTimeout(bindSettingsButton, 1200);" +
+                        "  function isSettingsTarget(el) {" +
+                        "    var cur = el;" +
+                        "    for (var i = 0; i < 4 && cur && cur !== document.body; i++) {" +
+                        "      var txt = (cur.innerText || cur.textContent || '').trim().toLowerCase();" +
+                        "      var href = (cur.getAttribute && cur.getAttribute('href') || '').toLowerCase();" +
+                        "      var id = (cur.id || '').toLowerCase();" +
+                        "      if (txt === 'setări' || txt === 'setari' || txt === 'settings' || " +
+                        "          href.indexOf('#setari') !== -1 || href.indexOf('#settings') !== -1 || " +
+                        "          id.indexOf('setari') !== -1) {" +
+                        "        return true;" +
+                        "      }" +
+                        "      cur = cur.parentElement;" +
+                        "    }" +
+                        "    return false;" +
+                        "  }" +
+                        "  window.addEventListener('click', function(e) {" +
+                        "    if (isSettingsTarget(e.target)) {" +
+                        "      e.preventDefault();" +
+                        "      e.stopPropagation();" +
+                        "      if (e.stopImmediatePropagation) e.stopImmediatePropagation();" +
+                        "      triggerSiteSettings();" +
+                        "      return false;" +
+                        "    }" +
+                        "  }, true);" +
+                        "  var obs = new MutationObserver(function() {" +
+                        "    var links = document.querySelectorAll('a[href*=\"#setari\"], a[href*=\"#settings\"]');" +
+                        "    for (var j = 0; j < links.length; j++) {" +
+                        "      links[j].setAttribute('data-orig-href', links[j].getAttribute('href'));" +
+                        "      links[j].removeAttribute('href');" +
+                        "    }" +
+                        "  });" +
+                        "  if (document.body) {" +
+                        "    obs.observe(document.body, { childList: true, subtree: true });" +
+                        "  }" +
                         "})();";
                 view.evaluateJavascript(js, null);
             }
