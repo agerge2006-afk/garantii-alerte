@@ -104,6 +104,42 @@ jobs:
             fi
           fi
 
+      - name: Asigura index.html in app/src/main/assets
+        run: |
+          mkdir -p app/src/main/assets
+          if [ -f "app/src/main/assets/index.html" ]; then
+            echo "index.html deja prezent in assets"
+          elif [ -f "index.html" ]; then
+            cp index.html app/src/main/assets/index.html
+          elif [ -f "www/index.html" ]; then
+            cp www/index.html app/src/main/assets/index.html
+          elif [ -f "public/index.html" ]; then
+            cp public/index.html app/src/main/assets/index.html
+          else
+            FOUND_HTML=$(find . -maxdepth 4 -name "index.html" ! -path "*/build/*" | head -n 1)
+            if [ -n "$FOUND_HTML" ]; then
+              cp "$FOUND_HTML" app/src/main/assets/index.html
+            else
+              cat <<'EOF' > app/src/main/assets/index.html
+          <!DOCTYPE html>
+          <html lang="ro">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>Garanții &amp; Alerte</title>
+          </head>
+          <body>
+            <h2>Garanții &amp; Alerte</h2>
+            <p>Deschide setările pe site:</p>
+            <button type="button" onclick="if (window.AndroidBridge && window.AndroidBridge.openSiteSettings) { window.AndroidBridge.openSiteSettings(); } else { window.location.href='https://garantii-site.agerge2006.workers.dev/#setari'; }">
+              Deschide Setările pe site
+            </button>
+          </body>
+          </html>
+          EOF
+            fi
+          fi
+
       - name: Rezolva conflictele de kotlin-stdlib
         run: |
           for f in build.gradle app/build.gradle; do
