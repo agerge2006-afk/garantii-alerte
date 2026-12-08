@@ -61,6 +61,23 @@ jobs:
           EOF
           fi
 
+      - name: Rezolva conflictele de kotlin-stdlib
+        run: |
+          for f in build.gradle app/build.gradle; do
+            if [ -f "$f" ]; then
+              cat <<'EOF' >> "$f"
+
+          configurations.all {
+              resolutionStrategy {
+                  force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.24'
+                  force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24'
+              }
+          }
+          EOF
+            fi
+          done
+
       - name: Compileaza APK Debug
         run: |
           gradle assembleDebug --stacktrace
