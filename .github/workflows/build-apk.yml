@@ -22,7 +22,7 @@ jobs:
           java-version: '17'
 
       - name: Instaleaza Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Asigura configurarea AndroidX in gradle.properties
         run: |
@@ -126,13 +126,13 @@ jobs:
           gradle assembleDebug --stacktrace
 
       - name: Incarca APK pentru descarcare (Artifact)
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: Garantii-Alerte-APK
           path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publica APK in Release v1.1.0
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.1.0
           name: "Garanții & Alerte v1.1.0"
