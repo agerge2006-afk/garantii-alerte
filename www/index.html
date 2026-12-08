@@ -41,19 +41,14 @@
         <a href="#functii" class="hover:text-white transition" data-i18n="navFeatures">Funcții</a>
         <a href="#preturi" class="hover:text-white transition" data-i18n="navPricing">Gratuit vs. PRO</a>
         <a href="#activare" class="hover:text-white transition" data-i18n="navActivate">Activare &amp; Test</a>
+        <a href="#setari" class="hover:text-white transition" data-i18n="navSettings">Setări</a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <select
-          id="lang-select"
-          aria-label="Language"
-          onchange="setLanguage(this.value)"
-          class="rounded-xl bg-slate-800 px-2 py-2 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition cursor-pointer sm:text-sm"
-        >
-          <option value="ro">RO</option>
-          <option value="en">EN</option>
-        </select>
-        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-xl bg-slate-800 px-2.5 py-2 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:px-3.5 sm:text-sm">
+        <a href="#setari" class="rounded-xl bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-200 border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:px-3 sm:text-sm" data-i18n="navSettings">
+          Setări
+        </a>
+        <a id="nav-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="rounded-xl bg-slate-800 px-2.5 py-2 text-xs font-semibold text-white border border-slate-700 hover:bg-slate-700 transition whitespace-nowrap shrink-0 sm:px-3.5 sm:text-sm">
           APK
         </a>
         <a href="#preturi" class="rounded-xl bg-amberacc px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition whitespace-nowrap shrink-0 sm:px-3.5 sm:text-sm" data-i18n="navGetPro">
@@ -81,7 +76,7 @@
         </p>
 
         <div id="descarca" class="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-          <a id="hero-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk" onclick="handleApkClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base" data-i18n="downloadApkBtn">
+          <a id="hero-download-btn" href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emeraldacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emeraldacc/20 hover:bg-emerald-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base" data-i18n="downloadApkBtn">
             ⬇️ Descarcă APK (Android)
           </a>
           <a id="hero-stripe-btn" href="https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00" target="_blank" rel="noopener noreferrer" onclick="handleStripeClick(event)" class="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-amberacc px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amberacc/20 hover:bg-amber-400 transition whitespace-nowrap sm:w-auto sm:px-6 sm:text-base" data-i18n="unlockProBtn">
@@ -220,7 +215,7 @@
           </div>
 
           <div class="mt-8">
-            <a href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk" onclick="handleApkClick(event)" class="block w-full rounded-2xl border border-slate-700 bg-slate-800/80 py-3 px-4 text-center text-sm font-bold text-white hover:bg-slate-700 transition" data-i18n="freeBtn">
+            <a href="https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk" onclick="handleApkClick(event)" class="block w-full rounded-2xl border border-slate-700 bg-slate-800/80 py-3 px-4 text-center text-sm font-bold text-white hover:bg-slate-700 transition" data-i18n="freeBtn">
               Descarcă versiunea gratuită
             </a>
           </div>
@@ -311,6 +306,42 @@
     </div>
   </section>
 
+  <!-- Settings Section -->
+  <section id="setari" class="border-t border-borderdark bg-slatebg/80 py-14 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <div class="rounded-3xl border border-borderdark bg-cardbg p-5 sm:p-8 shadow-xl">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 rounded-full bg-emeraldacc/10 px-3 py-1 text-xs font-bold text-emeraldacc">
+              <span data-i18n="settingsKicker">⚙️ Setări aplicație</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-white sm:text-2xl" data-i18n="settingsTitle">Limbă și preferințe locale</h2>
+            <p class="text-sm text-slate-300" data-i18n="settingsDesc">
+              Alege limba interfeței (RO / EN). Preferința se salvează automat pe dispozitiv.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <label for="lang-select" class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="langLabel">
+              Limbă
+            </label>
+            <select
+              id="lang-select"
+              aria-label="Language"
+              onchange="setLanguage(this.value)"
+              class="rounded-xl bg-slate-800 px-3 py-2.5 text-sm font-semibold text-white border border-slate-700 hover:bg-slate-700 transition cursor-pointer"
+            >
+              <option value="ro">RO — Română</option>
+              <option value="en">EN — English</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="lang-status" class="mt-4 rounded-2xl border border-borderdark bg-slatebg/70 px-4 py-2.5 text-xs text-slate-300"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="border-t border-borderdark bg-slatebg py-8 sm:py-10">
     <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center text-sm text-slate-400 sm:flex-row sm:px-6 sm:text-left">
@@ -321,12 +352,13 @@
         <a href="#functii" class="hover:text-white transition" data-i18n="navFeatures">Funcții</a>
         <a href="#preturi" class="hover:text-white transition" data-i18n="footerPricing">Prețuri</a>
         <a href="#activare" class="hover:text-white transition" data-i18n="footerValidator">Validator</a>
+        <a href="#setari" class="hover:text-white transition" data-i18n="navSettings">Setări</a>
       </div>
     </div>
   </footer>
 
   <script>
-    const APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.0.0/app-debug.apk";
+    const APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk";
     const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00";
     const LANG_STORAGE_KEY = "garantii_site_lang";
 
@@ -336,6 +368,7 @@
         navFeatures: "Funcții",
         navPricing: "Gratuit vs. PRO",
         navActivate: "Activare & Test",
+        navSettings: "Setări",
         navGetPro: "Ia PRO",
         heroBadge: "Android • Date locale • Fără cont",
         heroTitle: "Nu mai pierde nicio garanție sau termen limită.",
@@ -395,6 +428,11 @@
         genBtn: "Generează cod test",
         copyBtn: "Copiază",
         copiedBtn: "Copiat ✓",
+        settingsKicker: "⚙️ Setări aplicație",
+        settingsTitle: "Limbă și preferințe locale",
+        settingsDesc: "Alege limba interfeței (RO / EN). Preferința se salvează automat pe dispozitiv.",
+        langLabel: "Limbă",
+        langSavedText: "Limbă activă: Română (RO) • Salvată local",
         footerBrand: "Garanții & Alerte",
         footerText: "Aplicație Android pentru evidența garanțiilor și termenelor limită.",
         footerPricing: "Prețuri",
@@ -410,6 +448,7 @@
         navFeatures: "Features",
         navPricing: "Free vs. PRO",
         navActivate: "Activate & Test",
+        navSettings: "Settings",
         navGetPro: "Get PRO",
         heroBadge: "Android • Local data • No account",
         heroTitle: "Never miss a warranty or deadline again.",
@@ -469,6 +508,11 @@
         genBtn: "Generate test code",
         copyBtn: "Copy",
         copiedBtn: "Copied ✓",
+        settingsKicker: "⚙️ App settings",
+        settingsTitle: "Language and local preferences",
+        settingsDesc: "Choose the interface language (RO / EN). Your preference is saved automatically on the device.",
+        langLabel: "Language",
+        langSavedText: "Active language: English (EN) • Saved locally",
         footerBrand: "Warranties & Alerts",
         footerText: "Android app for tracking warranties and deadlines.",
         footerPricing: "Pricing",
@@ -501,6 +545,9 @@
 
       const select = document.getElementById("lang-select");
       if (select) select.value = currentLang;
+
+      const langStatus = document.getElementById("lang-status");
+      if (langStatus) langStatus.textContent = dict.langSavedText;
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");
