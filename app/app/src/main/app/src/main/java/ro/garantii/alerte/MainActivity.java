@@ -35,9 +35,19 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+            Log.e(TAG, "Uncaught exception pe " + thread.getName(), throwable);
+            runOnUiThread(() -> {
+                try {
+                    showCrashScreen(throwable);
+                } catch (Throwable ignored) {
+                }
+            });
+        });
 
         try {
+            super.onCreate(savedInstanceState);
+
             webView = new WebView(this);
             setContentView(webView);
 
