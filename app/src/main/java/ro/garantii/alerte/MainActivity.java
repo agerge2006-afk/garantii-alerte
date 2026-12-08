@@ -73,18 +73,18 @@ public class MainActivity extends AppCompatActivity {
                         "    max-width: 100vw !important;" +
                         "    box-sizing: border-box !important;" +
                         "    padding-left: 6px !important;" +
-                        "    padding-right: 6px !important;" +
-                        "    gap: 4px !important;" +
+                        "    padding-right: 10px !important;" +
+                        "    gap: 3px !important;" +
                         "    overflow: visible !important;" +
                         "  }" +
                         "  header a, header button, nav a, nav button, .header a, .header button {" +
-                        "    padding: 4px 7px !important;" +
-                        "    font-size: 10.5px !important;" +
+                        "    padding: 4px 6px !important;" +
+                        "    font-size: 10px !important;" +
                         "    white-space: nowrap !important;" +
                         "    flex-shrink: 0 !important;" +
                         "  }" +
                         "  header span, header div, .header span, .header div {" +
-                        "    font-size: 11.5px !important;" +
+                        "    font-size: 11px !important;" +
                         "    line-height: 1.15 !important;" +
                         "    white-space: normal !important;" +
                         "    overflow: visible !important;" +
