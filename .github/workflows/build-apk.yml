@@ -32,7 +32,8 @@ jobs:
       - name: Corecteaza sintaxa in app/build.gradle si MainActivity.java
         run: |
           if [ -f "app/build.gradle" ]; then
-            sed -i '1s/^Plugins\b/plugins/' app/build.gradle
+            sed -i '1s/^\xEF\xBB\xBF//' app/build.gradle
+            sed -i '1s/^[[:space:]]*Plugins\b/plugins/' app/build.gradle
             grep -q "androidx.activity:activity" app/build.gradle || cat <<'EOF' >> app/build.gradle
 
           dependencies {
@@ -42,7 +43,8 @@ jobs:
           fi
 
           if [ -f "app/src/main/java/ro/garantii/alerte/MainActivity.java" ]; then
-            sed -i '1s/^Package\b/package/' app/src/main/java/ro/garantii/alerte/MainActivity.java
+            sed -i '1s/^\xEF\xBB\xBF//' app/src/main/java/ro/garantii/alerte/MainActivity.java
+            sed -i '1s/^[[:space:]]*Package\b/package/' app/src/main/java/ro/garantii/alerte/MainActivity.java
           fi
 
       - name: Asigura existenta AndroidManifest.xml
@@ -106,7 +108,7 @@ jobs:
         run: |
           for f in build.gradle app/build.gradle; do
             if [ -f "$f" ]; then
-              cat <<'EOF' >> "$f"
+              grep -q "force 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'" "$f" || cat <<'EOF' >> "$f"
 
           configurations.all {
               resolutionStrategy {
@@ -133,7 +135,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          release_name: "Garanții & Alerte v1.0.0"
+          name: "Garanții & Alerte v1.0.0"
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
         env:
