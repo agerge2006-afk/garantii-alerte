@@ -360,7 +360,10 @@
   <script>
     const APK_DOWNLOAD_URL = "https://github.com/agerge2006-afk/garantii-alerte/releases/download/v1.1.0/app-debug.apk";
     const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/00w7sN861aUb8n4aDK0oM00";
+    const PRO_WORKER_URL = "https://garantii-pro-worker.agerge2006.workers.dev";
     const LANG_STORAGE_KEY = "garantii_site_lang";
+    const PRO_REF_STORAGE_KEY = "garantii_pro_ref";
+    const PRO_CODE_STORAGE_KEY = "garantii_pro_activated_code";
 
     const I18N = {
       ro: {
@@ -560,7 +563,7 @@
       const badge = document.getElementById("mockup-badge");
       if (box && box.classList.contains("hidden") && badge) {
         badge.textContent = dict.badgeFree;
-      } else if (lastValidationState) {
+      } else if (lastValidationState !== null) {
         const code = document.getElementById("code-input").value.trim().toUpperCase();
         const res = isValidProCode(code);
         showResult(res.valid, res.reason);
@@ -658,6 +661,7 @@
       document.getElementById("mockup-code").textContent = code || "—";
       if (!code) {
         lastValidationState = null;
+        localStorage.removeItem(PRO_CODE_STORAGE_KEY);
         const box = document.getElementById("validation-result");
         const badge = document.getElementById("mockup-badge");
         box.classList.add("hidden");
@@ -672,6 +676,9 @@
       input.value = code;
       document.getElementById("mockup-code").textContent = code || "—";
       const res = isValidProCode(code);
+      if (res.valid) {
+        localStorage.setItem(PRO_CODE_STORAGE_KEY, code);
+      }
       showResult(res.valid, res.reason);
     }
 
@@ -702,6 +709,29 @@
       }
     }
 
+    function getOrCreateProRef() {
+      let ref = localStorage.getItem(PRO_REF_STORAGE_KEY);
+      if (!ref) {
+        ref = "ref_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem(PRO_REF_STORAGE_KEY, ref);
+      }
+      return ref;
+    }
+
+    function activateProCodeLocally(code) {
+      const cleanCode = String(code || "").trim().toUpperCase();
+      const res = isValidProCode(cleanCode);
+      if (!res.valid) return false;
+
+      localStorage.setItem(PRO_CODE_STORAGE_KEY, cleanCode);
+      const input = document.getElementById("code-input");
+      const mockupCode = document.getElementById("mockup-code");
+      if (input) input.value = cleanCode;
+      if (mockupCode) mockupCode.textContent = cleanCode;
+      showResult(true, res.reason);
+      return true;
+    }
+
     function handleApkClick(event) {
       if (!APK_DOWNLOAD_URL) {
         event.preventDefault();
@@ -712,12 +742,61 @@
       window.open(APK_DOWNLOAD_URL, "_blank", "noopener,noreferrer");
     }
 
-    function handleStripeClick(event) {
-      if (!STRIPE_PAYMENT_LINK || STRIPE_PAYMENT_LINK === "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
-        event.preventDefault();
-        const target = document.getElementById("preturi");
-        if (target) target.scrollIntoView({ behavior: "smooth" });
+    async function handleStripeClick(event) {
+      if (!PRO_WORKER_URL) {
+        if (!STRIPE_PAYMENT_LINK || STRIPE_PAYMENT_LINK === "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
+          event.preventDefault();
+          const target = document.getElementById("preturi");
+          if (target) target.scrollIntoView({ behavior: "smooth" });
+          alert(tr().stripeMissing);
+        }
+        return;
+      }
+
+      event.preventDefault();
+      const ref = getOrCreateProRef();
+      const returnUrl = window.location.origin + window.location.pathname;
+
+      try {
+        const resp = await fetch(`${PRO_WORKER_URL}/create-checkout`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ref, returnUrl })
+        });
+        const data = await resp.json();
+        if (resp.ok && data?.url) {
+          window.location.href = data.url;
+          return;
+        }
+      } catch {
+        // fallback la payment link dacă worker-ul nu răspunde
+      }
+
+      if (STRIPE_PAYMENT_LINK && STRIPE_PAYMENT_LINK !== "STRIPE_PAYMENT_LINK_PLACEHOLDER") {
+        window.open(STRIPE_PAYMENT_LINK, "_blank", "noopener,noreferrer");
+      } else {
         alert(tr().stripeMissing);
+      }
+    }
+
+    async function checkPaidRefAndActivate(ref, retries = 6) {
+      if (!ref || !PRO_WORKER_URL) return;
+
+      for (let i = 0; i < retries; i++) {
+        try {
+          const resp = await fetch(`${PRO_WORKER_URL}/check-pro?ref=${encodeURIComponent(ref)}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.active) {
+              const codeToUse = data.code || generateValidProCode();
+              activateProCodeLocally(codeToUse);
+              return;
+            }
+          }
+        } catch {
+          // reîncercăm la pasul următor
+        }
+        await new Promise((r) => setTimeout(r, 1000));
       }
     }
 
@@ -742,6 +821,24 @@
     }
 
     applySiteLanguage();
+
+    (function initProAutoFlow() {
+      const savedCode = localStorage.getItem(PRO_CODE_STORAGE_KEY);
+      if (savedCode && isValidProCode(savedCode).valid) {
+        activateProCodeLocally(savedCode);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const paidRefParam = params.get("paid_ref");
+      const storedRef = localStorage.getItem(PRO_REF_STORAGE_KEY);
+
+      if (paidRefParam) {
+        localStorage.setItem(PRO_REF_STORAGE_KEY, paidRefParam);
+        checkPaidRefAndActivate(paidRefParam);
+      } else if (storedRef && !savedCode) {
+        checkPaidRefAndActivate(storedRef, 1);
+      }
+    })();
   </script>
 </body>
 </html>
