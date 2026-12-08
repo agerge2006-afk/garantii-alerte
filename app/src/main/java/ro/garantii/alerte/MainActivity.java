@@ -58,9 +58,44 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return false;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                String js =
+                        "(function() {" +
+                        "  function bindSettingsButton() {" +
+                        "    var candidates = document.querySelectorAll('a, button, [role=\"button\"]');" +
+                        "    for (var i = 0; i < candidates.length; i++) {" +
+                        "      var el = candidates[i];" +
+                        "      var txt = (el.innerText || el.textContent || '').trim().toLowerCase();" +
+                        "      var href = (el.getAttribute('href') || '').toLowerCase();" +
+                        "      if (txt === 'setări' || txt === 'setari' || href.indexOf('#setari') !== -1 || href.indexOf('#settings') !== -1) {" +
+                        "        if (el.dataset.siteSettingsBound === '1') continue;" +
+                        "        el.dataset.siteSettingsBound = '1';" +
+                        "        el.removeAttribute('href');" +
+                        "        el.addEventListener('click', function(e) {" +
+                        "          e.preventDefault();" +
+                        "          e.stopPropagation();" +
+                        "          if (e.stopImmediatePropagation) e.stopImmediatePropagation();" +
+                        "          if (window.AndroidBridge && window.AndroidBridge.openSiteSettings) {" +
+                        "            window.AndroidBridge.openSiteSettings();" +
+                        "          } else {" +
+                        "            window.open('" + SITE_SETTINGS_URL + "', '_blank');" +
+                        "          }" +
+                        "          return false;" +
+                        "        }, true);" +
+                        "      }" +
+                        "    }" +
+                        "  }" +
+                        "  bindSettingsButton();" +
+                        "  setTimeout(bindSettingsButton, 400);" +
+                        "  setTimeout(bindSettingsButton, 1200);" +
+                        "})();";
+                view.evaluateJavascript(js, null);
+            }
         });
 
-        // Ajustează calea dacă fișierul tău HTML este într-o altă locație
         webView.loadUrl("file:///android_asset/index.html");
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
