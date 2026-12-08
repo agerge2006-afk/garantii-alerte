@@ -15,27 +15,17 @@ jobs:
       - name: Checkout cod
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Instaleaza Capacitor si creeaza proiect Android
-        run: |
-          npm install
-          npx cap init "Garantii si Alerte" "ro.utilitar.garantiialerte" --web-dir=www
-          npx cap add android
-          npx cap sync android
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Compileaza APK Debug
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -43,14 +33,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Garantii-Alerte-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
 
       - name: Publica APK in Release v1.0.0
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
           release_name: "Garanții & Alerte v1.0.0"
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
