@@ -267,7 +267,7 @@
             type="text"
             maxlength="13"
             placeholder="Ex: PRO-ABCD-EFGH"
-            oninput="this.value = this.value.toUpperCase()"
+            oninput="handleCodeInput(this)"
             class="flex-1 rounded-2xl border border-slate-700 bg-slatebg px-4 py-3 font-mono text-base uppercase tracking-wider text-white placeholder-slate-500 focus:border-amberacc focus:outline-none"
           />
           <button
@@ -283,6 +283,14 @@
             class="rounded-2xl border border-amberacc/40 bg-amberacc/15 px-5 py-3 text-sm font-bold text-amberacc hover:bg-amberacc/25 transition cursor-pointer whitespace-nowrap"
           >
             Generează cod test
+          </button>
+          <button
+            id="copy-code-btn"
+            type="button"
+            onclick="copyCurrentCode()"
+            class="rounded-2xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap"
+          >
+            Copiază
           </button>
         </div>
 
@@ -324,11 +332,22 @@
 
     function isValidProCode(code) {
       const parsed = asciiSum8(code);
-      if (!parsed) return { valid: false, reason: "Format invalid. Folosește modelul PRO-XXXX-XXXX (8 caractere alfanumerice)." };
-      if (parsed.sum % 7 !== 0) {
-        return { valid: false, reason: `Suma ASCII este ${parsed.sum}, iar ${parsed.sum} % 7 = ${parsed.sum % 7} (trebuie să fie 0).` };
+      if (!parsed) {
+        return {
+          valid: false,
+          reason: "Format invalid. Folosește modelul PRO-XXXX-XXXX (8 caractere alfanumerice)."
+        };
       }
-      return { valid: true, reason: `Cod valid! Suma ASCII (${parsed.sum}) este divizibilă cu 7.` };
+      if (parsed.sum % 7 !== 0) {
+        return {
+          valid: false,
+          reason: `Suma ASCII este ${parsed.sum}, iar ${parsed.sum} % 7 = ${parsed.sum % 7} (trebuie să fie 0).`
+        };
+      }
+      return {
+        valid: true,
+        reason: `Cod valid! Suma ASCII (${parsed.sum}) este divizibilă cu 7.`
+      };
     }
 
     function generateValidProCode() {
@@ -348,13 +367,22 @@
           }
         }
       }
-      return "PRO-2026-VIP1";
+      const fallback = "PRO-2026-VIP1";
+      return isValidProCode(fallback).valid ? fallback : "PRO-2222-2222";
     }
 
     function showResult(isOk, message) {
       const box = document.getElementById("validation-result");
       const badge = document.getElementById("mockup-badge");
-      box.classList.remove("hidden", "border-emeraldacc/40", "bg-emeraldacc/10", "text-emerald-300", "border-rose-500/40", "bg-rose-500/10", "text-rose-300");
+      box.classList.remove(
+        "hidden",
+        "border-emeraldacc/40",
+        "bg-emeraldacc/10",
+        "text-emerald-300",
+        "border-rose-500/40",
+        "bg-rose-500/10",
+        "text-rose-300"
+      );
 
       if (isOk) {
         box.classList.add("border-emeraldacc/40", "bg-emeraldacc/10", "text-emerald-300");
@@ -369,9 +397,23 @@
       box.textContent = message;
     }
 
+    function handleCodeInput(inputEl) {
+      inputEl.value = inputEl.value.toUpperCase();
+      const code = inputEl.value.trim();
+      document.getElementById("mockup-code").textContent = code || "—";
+      if (!code) {
+        const box = document.getElementById("validation-result");
+        const badge = document.getElementById("mockup-badge");
+        box.classList.add("hidden");
+        badge.textContent = "GRATUIT";
+        badge.className = "shrink-0 whitespace-nowrap rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700";
+      }
+    }
+
     function validateCurrentCode() {
       const input = document.getElementById("code-input");
       const code = input.value.trim().toUpperCase();
+      input.value = code;
       document.getElementById("mockup-code").textContent = code || "—";
       const res = isValidProCode(code);
       showResult(res.valid, res.reason);
@@ -383,6 +425,25 @@
       input.value = code;
       document.getElementById("mockup-code").textContent = code;
       validateCurrentCode();
+    }
+
+    async function copyCurrentCode() {
+      const input = document.getElementById("code-input");
+      const btn = document.getElementById("copy-code-btn");
+      const code = input.value.trim().toUpperCase();
+      if (!code) return;
+
+      try {
+        await navigator.clipboard.writeText(code);
+        const original = btn.textContent;
+        btn.textContent = "Copiat ✓";
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1500);
+      } catch {
+        input.select();
+        document.execCommand("copy");
+      }
     }
 
     function handleApkClick(event) {
